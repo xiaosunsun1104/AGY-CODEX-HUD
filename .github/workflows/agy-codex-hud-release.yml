@@ -1,0 +1,98 @@
+name: Publish AGY Codex HUD Windows preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: Successful AGY Codex HUD Windows run ID
+        required: true
+        type: string
+      version:
+        description: Release version without the v prefix
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: agy-codex-hud-release-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BUILD_RUN: ${{ inputs.build_run_id }}
+      RELEASE_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the requested build and target
+        shell: pwsh
+        run: |
+          if ($env:BUILD_RUN -notmatch '^\d+$' -or $env:RELEASE_VERSION -notmatch '^\d+\.\d+\.\d+$') {
+            throw 'Invalid run ID or release version.'
+          }
+          $run = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:BUILD_RUN" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($run.path -ne '.github/workflows/agy-codex-hud-windows.yml' -or
+              $run.conclusion -ne 'success' -or $run.head_repository.full_name -ne $env:GITHUB_REPOSITORY) {
+            throw 'This release requires a successful build from this repository.'
+          }
+          "BUILD_SHA=$($run.head_sha)" >> $env:GITHUB_ENV
+      - uses: actions/download-artifact@v4
+        with:
+          name: agy-codex-hud-windows-x64
+          path: out/artifact
+          run-id: ${{ inputs.build_run_id }}
+          github-token: ${{ github.token }}
+      - name: Prepare verified installer and license archive
+        shell: pwsh
+        run: |
+          $installers = @(Get-ChildItem -LiteralPath out/artifact -Recurse -File -Filter '*-setup.exe')
+          if ($installers.Count -ne 1) { throw 'Expected one Windows installer.' }
+          $installer = $installers[0]
+          $expected = (Get-ChildItem -LiteralPath out/artifact -Recurse -File -Filter SHA256SUMS.txt | Select-Object -First 1)
+          $sha = (Get-FileHash -LiteralPath $installer.FullName).Hash.ToLowerInvariant()
+          if (!$expected -or !((Get-Content -LiteralPath $expected.FullName -Raw).StartsWith($sha))) {
+            throw 'The installer checksum differs from the build.'
+          }
+          $label = "AGY-CODEX-HUD-v$env:RELEASE_VERSION-windows-x64"
+          $exe = "$label-setup.exe"
+          $zip = "$label.zip"
+          New-Item -ItemType Directory -Path out/release,out/zip-contents -Force | Out-Null
+          Copy-Item -LiteralPath $installer.FullName -Destination "out/release/$exe"
+          Copy-Item -LiteralPath "out/release/$exe",LICENSE,NOTICE,docs/third-party.md -Destination out/zip-contents
+          $dir = (Resolve-Path 'out/zip-contents').Path
+          $outDir = (Resolve-Path 'out/release').Path
+          [IO.Compression.ZipFile]::CreateFromDirectory($dir,(Join-Path $outDir $zip),[IO.Compression.CompressionLevel]::Optimal,$false)
+          $zipSha = (Get-FileHash -LiteralPath "out/release/$zip").Hash.ToLowerInvariant()
+          @("$sha  $exe","$zipSha  $zip") | Set-Content -LiteralPath out/release/SHA256SUMS.txt -Encoding ascii
+      - name: Upload and verify the public release
+        shell: pwsh
+        run: |
+          $tag = "agy-codex-hud-v$env:RELEASE_VERSION"
+          $notes = "docs/releases/$env:RELEASE_VERSION.md"
+          if (!(Test-Path -LiteralPath $notes -PathType Leaf)) { throw 'Release notes are missing.' }
+          gh release create $tag --target $env:BUILD_SHA --title "AGY Codex HUD v$env:RELEASE_VERSION — Windows Preview" --draft --prerelease --notes-file $notes --repo $env:GITHUB_REPOSITORY
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $files = @(Get-ChildItem -LiteralPath out/release -File)
+          $assetPaths = @($files.FullName)
+          gh release upload $tag @assetPaths --repo $env:GITHUB_REPOSITORY
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $release = gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=30" | ConvertFrom-Json | Where-Object tag_name -eq $tag
+          if (!$release.draft -or @($release.assets).Count -ne $files.Count) { throw 'The draft release is incomplete.' }
+          foreach ($file in $files) {
+            $asset = $release.assets | Where-Object name -eq $file.Name
+            $digest = 'sha256:' + (Get-FileHash -LiteralPath $file.FullName).Hash.ToLowerInvariant()
+            if ($asset.digest -ne $digest -or $asset.size -ne $file.Length) {
+              throw "GitHub asset does not match $($file.Name)."
+            }
+          }
+          gh release edit $tag --draft=false --prerelease --repo $env:GITHUB_REPOSITORY
+          exit $LASTEXITCODE
