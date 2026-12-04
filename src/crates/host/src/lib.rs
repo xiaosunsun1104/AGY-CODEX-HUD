@@ -24,6 +24,7 @@ mod instance;
 mod mcp_clients;
 mod messages;
 mod phones;
+mod phone_tasks;
 mod picture;
 mod placement;
 mod requests;

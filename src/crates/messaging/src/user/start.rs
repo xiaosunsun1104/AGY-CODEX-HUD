@@ -10,18 +10,19 @@ impl Messaging {
         surface: &Surface,
         host: &Host<'_>,
         now: i64,
+        by: By,
     ) -> Result<Value> {
         let language = language(host.snapshot);
         if !USER_CLIENTS.contains(&client) {
             return Ok(refused(&words::other_client(language)));
         }
-        if let Some(reason) = self.user_client_off(client, Use::Starts, host.snapshot, language) {
+        if let Some(reason) = self.user_client_off_for(client, Use::Starts, host.snapshot, language, by) {
             return Ok(refused(&reason));
         }
         let provider = provider(client);
         let offers = self
             .starts
-            .offers_by(&all_sessions(host.snapshot), By::Here);
+            .offers_by(&all_sessions(host.snapshot), by);
         let Some(offer) = offers.iter().find(|offer| offer.provider == provider) else {
             return Ok(refused(&if client == "deepseek" {
                 words::deepseek_cannot_start(language)
@@ -52,7 +53,7 @@ impl Messaging {
                 permission: None,
             },
             &offers,
-            By::Here,
+            by,
         );
         Ok(match receipt {
             Ok(receipt) => {

@@ -21,6 +21,7 @@ pub(crate) struct Service {
     pub(crate) hook_actions: Arc<Mutex<()>>,
     pub(crate) extension: Option<Arc<dyn extension::ProductExtension>>,
     pub(crate) share: Option<Arc<agent_hud_share::PhoneShare>>,
+    pub(crate) phone_tasks: Option<Arc<crate::phone_tasks::PhoneTasks>>,
     /// Taken before `backend` for a collection pass, so an account reading in
     /// progress delays only that pass, never a UI request.
     pub(crate) collection: agent_hud_runtime::CollectionGate,
@@ -75,6 +76,7 @@ impl Service {
             tools_directory.clone(),
         ));
         backend.lock().unwrap_or_else(PoisonError::into_inner).tools = Some(Arc::clone(&tools));
+        let phone_task_data = share_directory.as_ref().map(|_| tools_directory.join("phone-tasks"));
         let share = phones::start(
             share_directory,
             extension.as_deref(),
@@ -137,7 +139,7 @@ impl Service {
         backend
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .messages = Some(messages);
+            .messages = Some(Arc::clone(&messages));
         // Before the first collection pass, so a Claude desktop question the
         // app can answer never shows first as one it cannot: the product's own
         // way into sessions, else Agent HUD's Claude Code plugin.
@@ -166,6 +168,15 @@ impl Service {
                 .set_conversation_sink(Some(sink));
         }
         let stopped = Arc::new(AtomicBool::new(false));
+        let phone_tasks = phone_task_data.and_then(|data| {
+            match crate::phone_tasks::PhoneTasks::start(data, messages, Arc::clone(&stopped)) {
+                Ok(tasks) => Some(tasks),
+                Err(error) => {
+                    eprintln!("Phone tasks could not start: {error}");
+                    None
+                }
+            }
+        });
         let worker_backend = Arc::clone(&backend);
         let worker_stopped = Arc::clone(&stopped);
         let worker_wake = Arc::clone(&wake);
@@ -191,6 +202,7 @@ impl Service {
             hook_actions: Arc::new(Mutex::new(())),
             extension,
             share,
+            phone_tasks,
             collection,
         })
     }

@@ -11,4 +11,6 @@ Download the Windows x64 installer from [GitHub Releases](https://github.com/xia
 
 The dashboard reads metadata. Prompts and patches stay in each MCP's own workflow. This fork uses its own Windows installation identifier and `~/.agy-codex-hud` directory.
 
+[iPhone and Apple Watch setup](docs/phone-watch.md) covers usage pairing and dictating tasks to Codex on Windows.
+
 Build on Windows with `pnpm install --frozen-lockfile` and `pnpm run build:windows -- --bundle`. The installer is written to `target/release/bundle/nsis`. See [LICENSE](LICENSE) and the [upstream build documentation](docs/platform-builds.md).

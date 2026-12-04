@@ -168,6 +168,7 @@ export type NativeMethod =
   | "toggle_hud"
   | "extension"
   | "phone_share"
+  | "phone_tasks"
   | "set_credentials"
   | "remove_credentials"
   | "add_relay_source"

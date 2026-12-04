@@ -17,6 +17,8 @@
 
 本应用使用独立的 Windows 安装标识和 `~/.agy-codex-hud` 数据目录。两个 MCP 继续独立安装，也可单独使用。Windows x64 是当前验证目标。
 
+[iPhone 和 Apple Watch 使用指南](docs/phone-watch.md)介绍了配对看用量，以及用快捷指令听写任务并派发给 Windows 上的 Codex。
+
 ## 构建
 
 需要 Node.js 24、pnpm、Bun、Rust 和 [Tauri Windows 构建依赖](https://v2.tauri.app/start/prerequisites/)。在 Windows 上运行：

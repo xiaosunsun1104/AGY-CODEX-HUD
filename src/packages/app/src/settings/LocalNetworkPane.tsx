@@ -17,6 +17,7 @@ import {
   Unavailable,
 } from "./SettingsControls";
 import { usePending } from "./use-pending";
+import { PhoneTasksSection } from "./PhoneTasksSection";
 
 interface Peer {
   id: string;
@@ -51,7 +52,7 @@ const clock = (ms: number, language: Language) =>
  * and token usage over the local network (or the owner's Tailscale), and
  * nothing of its sessions. A phone pairs by scanning a single-use code.
  */
-export function LocalNetworkPane({ action, active = true }: SettingsPaneProps) {
+export function LocalNetworkPane({ action, snapshot, active = true }: SettingsPaneProps) {
   const t = useT();
   const { language } = useFormat();
   const [status, setStatus] = useState<ShareStatus | null>(null);
@@ -118,6 +119,7 @@ export function LocalNetworkPane({ action, active = true }: SettingsPaneProps) {
   );
   return (
     <Page>
+      <PhoneTasksSection action={action} active={active} snapshot={snapshot} />
       <Section>
         <ToggleRow
           title={t("Share with paired phones")}

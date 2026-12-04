@@ -117,10 +117,16 @@ impl Messaging {
         snapshot: &Value,
         language: Language,
     ) -> Option<String> {
+        self.user_client_off_for(client, what, snapshot, language, By::Here)
+    }
+
+    fn user_client_off_for(
+        &self, client: &str, what: Use, snapshot: &Value, language: Language, by: By,
+    ) -> Option<String> {
         if !agent_on(snapshot, client) {
             return Some(words::client_off(language, client));
         }
-        if let Some(reason) = self.closed(client, what, By::Here, language) {
+        if let Some(reason) = self.closed(client, what, by, language) {
             return Some(reason);
         }
         match client {
@@ -151,9 +157,35 @@ impl Messaging {
                 self.user_into(client, session_id, text, &surface, host, now)
             }
             UserTarget::New { client, folder } => {
-                self.user_start(client, folder, text, &surface, host, now)
+                self.user_start(client, folder, text, &surface, host, now, By::Here)
             }
         }
+    }
+
+    pub fn phone_start_folders(&self, host: &Host<'_>) -> Vec<String> {
+        if self.user_client_off_for("codex", Use::Starts, host.snapshot, language(host.snapshot), By::Remote).is_some() {
+            return Vec::new();
+        }
+        self.starts.offers_by(&all_sessions(host.snapshot), By::Remote)
+            .into_iter()
+            .find(|offer| offer.provider == provider("codex"))
+            .map(|offer| {
+                let mut folders = offer.folders;
+                if offer.without_folder {
+                    folders.insert(0, String::new());
+                }
+                folders
+            })
+            .unwrap_or_default()
+    }
+
+    pub fn phone_start(&mut self, folder: &str, text: &str, host: &Host<'_>, now: i64) -> Result<Value> {
+        self.preferences = Preferences::read(&host.snapshot["settings"]);
+        if let Some(reason) = check_text(text, language(host.snapshot)) {
+            return Ok(refused(&reason));
+        }
+        let surface = Surface::new(Category::Mobile, AGENT_HUD);
+        self.user_start("codex", folder, text, &surface, host, now, By::Remote)
     }
 
     fn user_into(

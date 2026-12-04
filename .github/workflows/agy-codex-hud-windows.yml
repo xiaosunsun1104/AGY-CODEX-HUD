@@ -43,6 +43,8 @@ jobs:
       - run: pnpm run build:windows -- --bundle
       - name: Test both bridge status formats
         run: cargo test --release --locked -p agent-hud-host bridge_tasks::tests
+      - name: Test phone inbox and duplicate delivery prevention
+        run: cargo test --release --locked -p agent-hud-host phone_tasks::tests
       - name: Record installer checksum
         shell: pwsh
         run: |

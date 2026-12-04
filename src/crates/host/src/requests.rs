@@ -20,6 +20,15 @@ pub(crate) async fn native_request(
 ) -> Result<Value, String> {
     // What the person agrees to, they agree to in Settings alone.
     let in_settings = window.label() == "main";
+    if method == "phone_tasks" {
+        if !in_settings {
+            return Err("Phone task settings are only available in Settings.".into());
+        }
+        let tasks = service.phone_tasks.clone().ok_or("Phone tasks are unavailable.")?;
+        return tauri::async_runtime::spawn_blocking(move || tasks.request(&params))
+            .await
+            .map_err(|_| "Phone task request stopped".to_owned())?;
+    }
     let backend = Arc::clone(&service.backend);
     let latest_snapshot = Arc::clone(&service.latest_snapshot);
     let hooks = Arc::clone(&service.hooks);
