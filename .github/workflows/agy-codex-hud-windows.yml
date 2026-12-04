@@ -1,0 +1,61 @@
+name: AGY Codex HUD Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - '.github/workflows/agy-codex-hud-windows.yml'
+      - 'Cargo.*'
+      - 'package.json'
+      - 'pnpm-*.yaml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agy-codex-hud-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+          workspaces: |
+            .
+            src/apps/acp
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @agent-hud/app run typecheck
+      - run: pnpm run build:windows -- --bundle
+      - name: Test both bridge status formats
+        run: cargo test --release --locked -p agent-hud-host bridge_tasks::tests
+      - name: Record installer checksum
+        shell: pwsh
+        run: |
+          $bundle = 'target/release/bundle/nsis'
+          $installers = @(Get-ChildItem "$bundle/*-setup.exe")
+          if ($installers.Count -ne 1) { throw 'Expected one NSIS installer' }
+          $installers | ForEach-Object {
+            "$((Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
+          } | Set-Content "$bundle/SHA256SUMS.txt" -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agy-codex-hud-windows-x64
+          path: |
+            target/release/bundle/nsis/*-setup.exe
+            target/release/bundle/nsis/SHA256SUMS.txt
+          if-no-files-found: error

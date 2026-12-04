@@ -21,6 +21,7 @@ import { storageKeys } from "./lib/storage-keys";
 import { withAppDraft } from "./lib/app-draft";
 import { useWebLinks } from "./lib/use-web-links";
 import type { HUDConfig } from "@agent-hud/hud/model";
+import type { BridgeTasksSnapshot } from "@agent-hud/hud/BridgeJobs";
 import { snapshotLanguage } from "@agent-hud/ui/format";
 import type { AgentPluginItem } from "./settings/agent-plugins/types";
 import type { AppExtensionPage } from "./settings/pages";
@@ -54,6 +55,8 @@ export interface AppProps {
 const PictureView = lazy(() => import("./HUDPicture"));
 const MarkWindow = lazy(() => import("./mark/MarkWindow"));
 const noFooterActions = (): FooterAction[] => [];
+const bridgeTasks = () => invoke<BridgeTasksSnapshot>("bridge_tasks");
+const enableCodexBridge = () => invoke("bridge_enable_codex");
 export default function App(props: AppProps = {}) {
   if (new URLSearchParams(location.search).get("surface") === "picture")
     return <PictureView />;
@@ -64,7 +67,7 @@ function AppContent({
   agentPlugins = [],
   guide,
   useFooterActions = noFooterActions,
-  productName = "Agent HUD",
+  productName = "AGY Codex HUD",
   version = "0.1.0",
 }: AppProps) {
   const parameters = new URLSearchParams(location.search);
@@ -151,6 +154,8 @@ function AppContent({
     <SourceMenu statistics={statistics} hudVisible={hudVisible} act={act} />
   );
   const panelServices: PanelServices = {
+    bridgeTasks: isTauri() && !demo ? bridgeTasks : undefined,
+    enableCodexBridge: isTauri() && !demo ? enableCodexBridge : undefined,
     footerActions: surface ? footerActions : undefined,
     sources: snapshot?.sourcePreferences ?? store.sources,
     ends: surface ? hudEndsLink : undefined,

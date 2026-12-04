@@ -1,7 +1,7 @@
 ; Tauri NSIS installer hooks (bundle.windows.nsis.installerHooks).
 ;
 ; An agent such as Codex or DeepSeek Harness keeps Agent HUD's helpers
-; running after the app quits: its `Agent HUD.exe --mcp` relay, the MCP
+; running after the app quits: its `AGY Codex HUD.exe --mcp` relay, the MCP
 ; helper and the engine; the ACP helper ends a few seconds after the app.
 ; An update then could not write their files (Open #146). Before the files
 ; are copied, stop those that run from this install's folder, then move
@@ -47,7 +47,7 @@
 !macroend
 
 !macro AGENT_HUD_DELETE_MOVED
-  Delete "$INSTDIR\Agent HUD.exe.old"
+  Delete "$INSTDIR\AGY Codex HUD.exe.old"
   Delete "$INSTDIR\agent-hud-engine.exe.old"
   Delete "$INSTDIR\agent-hud-mcp.exe.old"
   Delete "$INSTDIR\agent-hud-acp.exe.old"
@@ -62,12 +62,12 @@
   ; folder goes through the environment, so no character in it can break
   ; the command.
   System::Call 'Kernel32::SetEnvironmentVariable(t "AGENT_HUD_INSTALL_DIR", t "$INSTDIR")'
-  nsExec::Exec `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$$ErrorActionPreference = 'Stop'; $$d = [IO.Path]::GetFullPath($$env:AGENT_HUD_INSTALL_DIR).TrimEnd('\') + '\'; $$own = { Get-CimInstance Win32_Process | Where-Object { $$_.ExecutablePath -and $$_.ExecutablePath.StartsWith($$d, [StringComparison]::OrdinalIgnoreCase) } }; & $$own | Where-Object { $$_.Name -in 'agent-hud-engine.exe','agent-hud-mcp.exe','agent-hud-acp.exe' -or ($$_.Name -eq 'Agent HUD.exe' -and $$_.CommandLine -match '--mcp') } | ForEach-Object { Stop-Process -Id $$_.ProcessId -Force -ErrorAction SilentlyContinue }; if (& $$own | Where-Object { $$_.Name -eq 'Agent HUD.exe' -and $$_.CommandLine -notmatch '--mcp' }) { exit 1 }; exit 0"`
+  nsExec::Exec `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$$ErrorActionPreference = 'Stop'; $$d = [IO.Path]::GetFullPath($$env:AGENT_HUD_INSTALL_DIR).TrimEnd('\') + '\'; $$own = { Get-CimInstance Win32_Process | Where-Object { $$_.ExecutablePath -and $$_.ExecutablePath.StartsWith($$d, [StringComparison]::OrdinalIgnoreCase) } }; & $$own | Where-Object { $$_.Name -in 'agent-hud-engine.exe','agent-hud-mcp.exe','agent-hud-acp.exe' -or ($$_.Name -eq 'AGY Codex HUD.exe' -and $$_.CommandLine -match '--mcp') } | ForEach-Object { Stop-Process -Id $$_.ProcessId -Force -ErrorAction SilentlyContinue }; if (& $$own | Where-Object { $$_.Name -eq 'AGY Codex HUD.exe' -and $$_.CommandLine -notmatch '--mcp' }) { exit 1 }; exit 0"`
 !macroend
 
 !macro NSIS_HOOK_PREINSTALL
   ; A failed earlier update may have left them moved aside.
-  !insertmacro AGENT_HUD_PUT_BACK "Agent HUD.exe"
+  !insertmacro AGENT_HUD_PUT_BACK "AGY Codex HUD.exe"
   !insertmacro AGENT_HUD_PUT_BACK "agent-hud-engine.exe"
   !insertmacro AGENT_HUD_PUT_BACK "agent-hud-mcp.exe"
   !insertmacro AGENT_HUD_PUT_BACK "agent-hud-acp.exe"
@@ -78,7 +78,7 @@
   !insertmacro AGENT_HUD_MOVE_ASIDE "agent-hud-mcp.exe"
   !insertmacro AGENT_HUD_MOVE_ASIDE "agent-hud-acp.exe"
   ${If} $0 == "0"
-    !insertmacro AGENT_HUD_MOVE_ASIDE_WAITING "Agent HUD.exe"
+    !insertmacro AGENT_HUD_MOVE_ASIDE_WAITING "AGY Codex HUD.exe"
   ${EndIf}
   ; An agent may have started its relay again between the stop and the moves:
   ; it would keep running the old programs, and they could not be deleted.
@@ -94,7 +94,7 @@
 !macro NSIS_HOOK_POSTUNINSTALL
   !insertmacro AGENT_HUD_DELETE_MOVED
   RMDir "$INSTDIR"
-  ; "Delete the application data": the data lives in ~/.agenthud since 0.7.0
+  ; "Delete the application data": the data lives in ~/.agy-codex-hud since 0.7.0
   ; (an MSIX-packaged client sees AppData redirected), where Tauri's own
   ; removal of $LOCALAPPDATA\<identifier> does not reach. The folders
   ; earlier builds used there are junctions now; RMDir without /r takes
@@ -102,18 +102,18 @@
   ; are the user's work.
   ${If} $DeleteAppDataCheckboxState = 1
   ${AndIf} $UpdateMode <> 1
-    RMDir /r "$PROFILE\.agenthud\data"
-    RMDir /r "$PROFILE\.agenthud\lock"
-    RMDir /r "$PROFILE\.agenthud\tmp"
-    RMDir "$LOCALAPPDATA\app.agenthud.windows"
-    RMDir "$LOCALAPPDATA\app.agenthud"
-    RMDir "$PROFILE\.agenthud"
+    RMDir /r "$PROFILE\.agy-codex-hud\data"
+    RMDir /r "$PROFILE\.agy-codex-hud\lock"
+    RMDir /r "$PROFILE\.agy-codex-hud\tmp"
+    RMDir "$LOCALAPPDATA\app.agycodexhud.windows"
+    RMDir "$LOCALAPPDATA\app.agycodexhud"
+    RMDir "$PROFILE\.agy-codex-hud"
   ${EndIf}
 !macroend
 
 ; Tauri's template defines no .onInstFailed, so the hooks can.
 Function .onInstFailed
-  !insertmacro AGENT_HUD_PUT_BACK "Agent HUD.exe"
+  !insertmacro AGENT_HUD_PUT_BACK "AGY Codex HUD.exe"
   !insertmacro AGENT_HUD_PUT_BACK "agent-hud-engine.exe"
   !insertmacro AGENT_HUD_PUT_BACK "agent-hud-mcp.exe"
   !insertmacro AGENT_HUD_PUT_BACK "agent-hud-acp.exe"

@@ -22,7 +22,7 @@ impl StartConfig {
             antigravity_executable: None,
             claude_desktop: false,
             codex_desktop: false,
-            task_root: home.join(".agenthud").join("sessions"),
+            task_root: crate::home_folder::directory(home).join("sessions"),
             environment: BTreeMap::new(),
         }
     }

@@ -15,6 +15,7 @@ import {
   type HUDUpdateNotice,
 } from "./model";
 import { usePanelServices } from "./PanelContext";
+import { BridgeJobs } from "./BridgeJobs";
 import { useGround } from "./ground";
 import { PanelDraftBar } from "./panel/PanelDraftBar";
 import { PanelFooter } from "./panel/PanelFooter";
@@ -223,6 +224,9 @@ export const SourceHoverPanel = memo(function SourceHoverPanel({
             <div data-hud-section="inline-alert" style={carded}>
               {inlineAlert}
             </div>
+          )}
+          {!focusVendor && services?.bridgeTasks && (
+            <BridgeJobs language={snapshotLanguage(snapshot)} active={active} compact />
           )}
           {snapshot.indexing?.kind && (
             <div data-hud-section="indexing" style={carded}>

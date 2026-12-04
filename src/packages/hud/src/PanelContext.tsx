@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import type { EndsLink } from "./ends/ends-link";
+import type { BridgeTasksSnapshot } from "./BridgeJobs";
 export type { EndsLink, EndsOp } from "./ends/ends-link";
 import type {
   PlanValueQuery,
@@ -70,6 +71,8 @@ export interface FooterAction {
   run(): Promise<unknown>;
 }
 export interface PanelServices {
+  bridgeTasks?(): Promise<BridgeTasksSnapshot>;
+  enableCodexBridge?(): Promise<unknown>;
   /** The product's own footer buttons. */
   footerActions?: FooterAction[];
   query(

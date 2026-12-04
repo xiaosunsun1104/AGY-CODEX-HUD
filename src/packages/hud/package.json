@@ -8,6 +8,7 @@
   },
   "exports": {
     "./BotMark": "./src/BotMark.tsx",
+    "./BridgeJobs": "./src/BridgeJobs.tsx",
     "./HUDArtwork": "./src/HUDArtwork.tsx",
     "./HUDGlow": "./src/HUDGlow.tsx",
     "./HUDScene": "./src/HUDScene.tsx",

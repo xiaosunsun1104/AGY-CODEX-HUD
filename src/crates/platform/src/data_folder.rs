@@ -15,13 +15,13 @@ use std::{
 /// desktop app's Tauri configuration gives it. A build uses its own system's
 /// name; the test below checks all three on every system.
 #[allow(dead_code)]
-pub(crate) const MAC: &str = "app.agenthud.mac";
+pub(crate) const MAC: &str = "app.agycodexhud.mac";
 #[allow(dead_code)]
-pub(crate) const WINDOWS: &str = "app.agenthud.windows";
+pub(crate) const WINDOWS: &str = "app.agycodexhud.windows";
 #[allow(dead_code)]
-pub(crate) const LINUX: &str = "app.agenthud.linux";
+pub(crate) const LINUX: &str = "app.agycodexhud.linux";
 /// The name earlier builds used on every system.
-pub(crate) const EARLIER: &str = "app.agenthud.next";
+pub(crate) const EARLIER: &str = "app.agycodexhud.next";
 /// The file every collector locks in the folder it uses. Once it is in this
 /// build's folder, that folder is the one in use.
 pub(crate) const LOCK: &str = "instance.lock";

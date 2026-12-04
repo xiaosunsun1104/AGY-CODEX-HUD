@@ -8,6 +8,7 @@ mod activity;
 mod appearance;
 mod auxiliary;
 mod backend;
+mod bridge_tasks;
 mod capture;
 mod claude_plugin;
 mod cli;
@@ -111,6 +112,8 @@ pub fn run_with_options(
             let commands: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::generate_handler![
                 requests::native_request,
                 backend::cached_snapshot,
+                bridge_tasks::bridge_tasks,
+                bridge_tasks::bridge_enable_codex,
                 startup_mode,
                 appearance::window_appearance,
                 requests::presentation_request,
@@ -170,9 +173,11 @@ pub fn run_with_options(
                     .and_then(|product| product.claude_plugin_paths()),
             )?);
             app.manage(deepseek_plugin::DeepSeekPlugin::new()?);
-            claude_plugin::repair_on_launch(app.handle());
-            deepseek_plugin::repair_on_launch(app.handle());
-            mcp_clients::repair_on_launch(app.handle());
+            if options.canonical_executable.is_some() {
+                claude_plugin::repair_on_launch(app.handle());
+                deepseek_plugin::repair_on_launch(app.handle());
+                mcp_clients::repair_on_launch(app.handle());
+            }
             app.manage(picture::Pictures::default());
             let directory = agent_hud_runtime::local_tools_directory()?;
             let demo_data = directory.join("demo-run");

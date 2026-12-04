@@ -1,9 +1,9 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Agent HUD",
-  "mainBinaryName": "Agent HUD",
+  "productName": "AGY Codex HUD",
+  "mainBinaryName": "AGY Codex HUD",
   "version": "0.1.0",
-  "identifier": "app.agenthud.mac",
+  "identifier": "app.agycodexhud.mac",
   "build": {
     "beforeDevCommand": "pnpm run dev",
     "devUrl": "http://localhost:1420",
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Agent HUD \u2014 Settings",
+        "title": "AGY Codex HUD \u2014 Settings",
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
         "width": 960,

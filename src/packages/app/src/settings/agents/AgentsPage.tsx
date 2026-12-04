@@ -14,6 +14,8 @@ import type {
   SourcePreferences,
 } from "@agent-hud/protocol";
 import { useT } from "@agent-hud/ui/format-context";
+import { snapshotLanguage } from "@agent-hud/ui/format";
+import { BridgeJobs } from "@agent-hud/hud/BridgeJobs";
 import { Column, Columns, Page } from "../SettingsPrimitives";
 import type { AgentPluginItem } from "../agent-plugins/types";
 import { OtherAgentsCard } from "../agent-plugins/OtherAgentsCard";
@@ -148,6 +150,7 @@ export default function AgentsPage({
         />
       ) : (
         <Page>
+          <BridgeJobs language={snapshotLanguage(snapshot)} active={active} />
           <Columns>
             <Column>
               <FeaturesSection

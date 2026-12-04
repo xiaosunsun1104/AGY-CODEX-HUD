@@ -1,0 +1,14 @@
+# AGY Codex HUD
+
+[简体中文](README.md) · [Upstream Agent HUD README](README.upstream.md)
+
+A native desktop fork of [Agent HUD Open](https://github.com/jazzenchen/agent-hud-open). The tray, floating HUD, and settings are kept, with two new lanes for your local MCP bridge jobs.
+
+Download the Windows x64 installer from [GitHub Releases](https://github.com/xiaosunsun1104/AGY-CODEX-HUD/releases). Open **Settings → Agents → MCP collaboration tasks**. The floating HUD also shows recent tasks.
+
+- **Antigravity → Codex** reads the status exported by [CODEX-MCP-FOR-AGY v0.3.0](https://github.com/xiaosunsun1104/CODEX-MCP-FOR-AGY/releases/tag/v0.3.0). Use the Connect button if the installed plugin has no status directory yet, then reload the plugin in Antigravity.
+- **Codex → Antigravity** reads task metadata from [AGY-MCP-FOR-CODEX](https://github.com/xiaosunsun1104/AGY-MCP-FOR-CODEX). The default directory is `~/.agy-mcp-for-codex`. Set `BRIDGE_STATE_DIRECTORY` to change it.
+
+The dashboard reads metadata. Prompts and patches stay in each MCP's own workflow. This fork uses its own Windows installation identifier and `~/.agy-codex-hud` directory.
+
+Build on Windows with `pnpm install --frozen-lockfile` and `pnpm run build:windows -- --bundle`. The installer is written to `target/release/bundle/nsis`. See [LICENSE](LICENSE) and the [upstream build documentation](docs/platform-builds.md).

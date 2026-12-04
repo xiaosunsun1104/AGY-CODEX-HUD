@@ -64,7 +64,7 @@ pub(crate) fn install(app: &tauri::AppHandle, demo: bool) -> Result<(), String> 
         folder.clone()
     } else {
         agent_hud_runtime::home_directory()?
-            .join(".agenthud")
+            .join(".agy-codex-hud")
             .join("tmp")
     };
     content::prune(&pictures, KEEP_DAYS);

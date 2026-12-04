@@ -1,0 +1,10 @@
+AGY Codex HUD is a modified distribution of Agent HUD Open.
+Upstream: https://github.com/jazzenchen/agent-hud-open
+Base revision: 05da35c6ff9af47ca9ef5d7c025feb272a7b416b
+
+Upstream authors retain their copyright and license notices. The upstream
+Apache-2.0 license and third-party notices are included in the source tree.
+
+Changes by xiaosunsun1104 include the product and data-directory identity,
+Windows installer naming, a native MCP task status reader and connection
+control, and the task panel in Settings and the floating HUD.
