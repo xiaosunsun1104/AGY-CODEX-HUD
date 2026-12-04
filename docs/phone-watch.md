@@ -6,6 +6,8 @@
 
 ## 从 iPhone 或 Apple Watch 派任务
 
+在电脑前也可以点 HUD 悬浮面板中的「新建任务」，选好 Codex 接收项目后直接输入。输入框中按 **Win+H** 可用 Windows 听写。
+
 Windows HUD v0.2.0 可从一个同步文件夹接收快捷指令的文字，由电脑上的 Codex 在指定项目开启新会话。iCloud Drive 是下面用的同步方式。
 
 1. 打开 [iCloud for Windows](https://support.apple.com/guide/icloud-windows/view-add-or-remove-icloud-drive-files-icwddbc813bd/icloud)，登录与 iPhone 相同的 Apple 账户并启用 iCloud Drive。在 **iCloud Drive → Shortcuts** 新建私人文件夹 **AGY Codex HUD**。在 Windows 文件资源管理器右键这个文件夹，选「始终保留在此设备上」。 [Apple 的下载设置说明](https://support.apple.com/guide/icloud-windows/keep-icloud-drive-files-downloaded-icw8531ad6b7/icloud)

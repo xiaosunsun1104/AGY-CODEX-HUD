@@ -1,6 +1,7 @@
 //! Task notes delivered by the user's own sync folder (for example iCloud Drive).
 //! Only Settings selects the folder and project. A note supplies text only.
 use crate::messages::AgentMessages;
+use agent_hud_messaging::UserTarget;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
@@ -92,6 +93,17 @@ impl PhoneTasks {
                 self.save(&self.data.join("settings.json"), &settings)?;
                 *current = settings;
                 Ok(Value::Null)
+            }
+            Some("compose") => {
+                let text = params["text"].as_str().map(str::trim)
+                    .filter(|text| !text.is_empty() && text.len() as u64 <= MAX_NOTE_BYTES)
+                    .ok_or("Enter a task up to 8 KiB.")?;
+                let folder = self.selection.lock().unwrap_or_else(PoisonError::into_inner)
+                    .project.clone().ok_or("Choose a Codex project first.")?;
+                let target = UserTarget::New { client: "codex".into(), folder };
+                self.messages.as_user(|messages, host| {
+                    messages.user_send(&target, text, host, chrono::Utc::now().timestamp_millis())
+                })?
             }
             Some("deliver" | "dismiss") => {
                 let id = params["id"].as_str().filter(|id| valid_name(id))
@@ -214,6 +226,10 @@ fn filenames(directory: &Path) -> io::Result<Vec<String>> {
 }
 
 fn read_note(directory: &Path, id: &str) -> Option<Note> {
+    read_note_at(directory, id, SystemTime::now())
+}
+
+fn read_note_at(directory: &Path, id: &str, now: SystemTime) -> Option<Note> {
     if !valid_name(id) {
         return None;
     }
@@ -223,7 +239,7 @@ fn read_note(directory: &Path, id: &str) -> Option<Note> {
         return None;
     }
     // Let the sync client finish writing the file before treating it as a task.
-    if SystemTime::now().duration_since(meta.modified().ok()?).ok()? < Duration::from_secs(2) {
+    if now.duration_since(meta.modified().ok()?).ok()? < Duration::from_secs(2) {
         return None;
     }
     let mut bytes = Vec::new();
@@ -276,5 +292,21 @@ mod tests {
         });
         assert_eq!(claims, 1);
         assert!(!claim(folder.path(), "agy-123.txt").unwrap());
+    }
+
+    #[test]
+    fn waits_for_the_sync_write_and_reads_only_bounded_utf8_text() {
+        let folder = tempfile::tempdir().unwrap();
+        let name = "agy-20261205-120000-100.txt";
+        let file = folder.path().join(name);
+        fs::write(&file, "\u{feff}  请总结 README。 \n").unwrap();
+        let modified = fs::metadata(&file).unwrap().modified().unwrap();
+        let later = SystemTime::now() + Duration::from_secs(10);
+        assert!(read_note_at(folder.path(), name, modified).is_none());
+        assert_eq!(read_note_at(folder.path(), name, later).unwrap().text, "请总结 README。");
+        fs::write(&file, vec![b'a'; MAX_NOTE_BYTES as usize + 1]).unwrap();
+        assert!(read_note_at(folder.path(), name, later).is_none());
+        fs::write(&file, [0xff, 0xff]).unwrap();
+        assert!(read_note_at(folder.path(), name, later).is_none());
     }
 }

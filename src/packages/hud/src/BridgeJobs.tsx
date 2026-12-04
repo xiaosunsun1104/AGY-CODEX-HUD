@@ -54,6 +54,7 @@ export function BridgeJobs({
   const services = usePanelServices();
   const read = services?.bridgeTasks;
   const enable = services?.enableCodexBridge;
+  const openSettings = services?.openSettingsPage;
   const [snapshot, setSnapshot] = useState<BridgeTasksSnapshot | null>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [message, setMessage] = useState("");
@@ -85,7 +86,7 @@ export function BridgeJobs({
     };
   }, [active, read]);
 
-  if (!read || (compact && !snapshot?.codex.jobs.length && !snapshot?.antigravity.jobs.length)) return null;
+  if (!read || (compact && !openSettings && !snapshot?.codex.jobs.length && !snapshot?.antigravity.jobs.length)) return null;
 
   const activate = async () => {
     if (!enable) return;
@@ -142,6 +143,11 @@ export function BridgeJobs({
       <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
         <ArrowRightLeft size={14} aria-hidden="true" />
         <strong style={{ fontSize: 13 }}>{zh ? "MCP 协作任务" : "MCP collaboration tasks"}</strong>
+        {compact && openSettings && (
+          <Button size="xs" variant="secondary" onClick={() => openSettings("local-network")} style={{ marginLeft: "auto" }}>
+            {zh ? "新建任务" : "New task"}
+          </Button>
+        )}
       </div>
       {lane(snapshot?.codex, "Antigravity → Codex")}
       {lane(snapshot?.antigravity, "Codex → Antigravity")}

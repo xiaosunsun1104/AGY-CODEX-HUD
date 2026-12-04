@@ -24,6 +24,8 @@ export function PhoneTasksSection({ action, snapshot, active }: Props) {
   const [draft, setDraft] = useState<InboxSettings | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [text, setText] = useState("");
+  const [sent, setSent] = useState(false);
   const call = useCallback(
     (operation: string, args: Record<string, unknown> = {}) =>
       action("phone_tasks", { operation, ...args }),
@@ -63,8 +65,15 @@ export function PhoneTasksSection({ action, snapshot, active }: Props) {
     setBusy(true);
     setError(null);
     try {
-      await call(operation, args);
+      const result = await call(operation, args) as Note["result"];
       if (operation === "save") setDraft(null);
+      if (operation === "compose") {
+        if (result?.state !== "started") {
+          throw new Error(result?.reason ?? tr("Check Codex before sending again.", "请先检查 Codex，再决定是否重发。"));
+        }
+        setText("");
+        setSent(true);
+      }
       await read();
     } catch (failure) {
       setError(String(failure));
@@ -74,6 +83,31 @@ export function PhoneTasksSection({ action, snapshot, active }: Props) {
   };
   return (
     <>
+      <Section title={tr("New Codex task", "新建 Codex 任务")}>
+        <Row
+          title={tr("Task description", "任务内容")}
+          subtitle={tr("Type here or press Win+H to dictate.", "在这里输入，或按 Win+H 使用 Windows 听写。")}
+          below={
+            <textarea
+              aria-label={tr("Task description", "任务内容")}
+              className="w-full resize-y rounded-md border bg-transparent p-2 text-sm"
+              rows={3}
+              maxLength={8192}
+              value={text}
+              disabled={busy}
+              onChange={(event) => { setText(event.target.value); setSent(false); }}
+            />
+          }
+        >
+          <SmallButton
+            disabled={busy || status.settings.project === null || !text.trim() || draft !== null}
+            onClick={() => void perform("compose", { text })}
+          >
+            {tr("Send to Codex", "派发给 Codex")}
+          </SmallButton>
+        </Row>
+        {sent && <Row title={tr("A new Codex session was started.", "已启动新的 Codex 会话。")} />}
+      </Section>
       <Section
         title={title}
         footer={
