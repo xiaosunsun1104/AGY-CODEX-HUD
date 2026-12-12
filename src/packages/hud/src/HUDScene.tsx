@@ -13,6 +13,7 @@ import { DockMemory, type Direction } from "./bots/mark-director";
 import { HUDExpandedSurface } from "./scene/HUDExpandedSurface";
 import { HUDInstructions } from "./scene/HUDInstructions";
 import { HUDMarkStrip } from "./scene/HUDMarkStrip";
+import { BridgeFlights } from "./scene/BridgeFlights";
 import { FlightLayer } from "./scene/FlightLayer";
 import type { HUDFlightCommand } from "./scene/flight-queue";
 import { NotchGlow } from "./scene/NotchSurface";
@@ -589,6 +590,19 @@ export function HUDScene({
             domExited={domExited}
             forceOpen={forceOpen}
           />
+          {!config.hidesFlights && panelServices?.bridgeTasks && (
+            <BridgeFlights
+              read={panelServices.bridgeTasks}
+              mode={config.mode}
+              edge={edge}
+              strip={strip}
+              places={endRects}
+              scene={scene}
+              botLogos={config.botLogos}
+              reduceMotion={reduceMotion}
+              light={light}
+            />
+          )}
           <FlightLayer
             {...panels.flight}
             mode={config.mode}

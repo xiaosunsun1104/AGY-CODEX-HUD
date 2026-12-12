@@ -4,6 +4,8 @@
 
 基于 [Agent HUD Open](https://github.com/jazzenchen/agent-hud-open) 的桌面软件。保留原生窗口、系统托盘和悬浮面板，在软件内显示你从 Codex 或 Antigravity 交出去的 MCP 任务。
 
+**v0.3.0 双向纸飞机**　MCP 任务发出时起飞，完成时飞回，失败、超时或取消时落下。执行期间蓝色虚线流向 Antigravity，绿色虚线流向 Codex。可在「设置 → 显示 → 智能体互发消息」开关动画。减少动态效果时只显示信封。
+
 ## Windows 安装
 
 从 [GitHub Releases](https://github.com/xiaosunsun1104/AGY-CODEX-HUD/releases) 下载 Windows x64 安装程序并运行。启动 **AGY Codex HUD** 后，在 **设置 → Agents** 查看 **MCP 协作任务**。悬浮面板上也会显示有记录的方向。

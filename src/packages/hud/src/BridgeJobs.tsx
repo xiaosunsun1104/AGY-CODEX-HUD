@@ -12,6 +12,7 @@ interface BridgeJob {
   testStatus?: string | null;
   patchReady?: boolean | null;
   stale: boolean;
+  finishedMs?: number | null;
 }
 interface BridgeSource {
   state: "ready" | "waiting" | "unavailable";

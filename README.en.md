@@ -4,6 +4,8 @@
 
 A native desktop fork of [Agent HUD Open](https://github.com/jazzenchen/agent-hud-open). The tray, floating HUD, and settings are kept, with two new lanes for your local MCP bridge jobs.
 
+**v0.3.0 paper planes** fly out on MCP dispatch, return on completion and fall on failure, timeout or cancellation. Animated dashes flow toward Antigravity in blue and Codex in green. Toggle in Settings → Display → Agent messages in flight. Reduced motion shows envelopes.
+
 Download the Windows x64 installer from [GitHub Releases](https://github.com/xiaosunsun1104/AGY-CODEX-HUD/releases). Open **Settings → Agents → MCP collaboration tasks**. The floating HUD also shows recent tasks.
 
 - **Antigravity → Codex** reads the status exported by [CODEX-MCP-FOR-AGY v0.3.0](https://github.com/xiaosunsun1104/CODEX-MCP-FOR-AGY/releases/tag/v0.3.0). Use the Connect button if the installed plugin has no status directory yet, then reload the plugin in Antigravity.

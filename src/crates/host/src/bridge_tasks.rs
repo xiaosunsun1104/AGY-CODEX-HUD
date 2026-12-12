@@ -22,6 +22,7 @@ struct Job {
     test_status: Option<String>,
     patch_ready: Option<bool>,
     stale: bool,
+    finished_ms: Option<i64>,
 }
 
 #[derive(Serialize)]
@@ -111,6 +112,7 @@ fn codex_job(file_id: Uuid, status: CodexStatus, now: DateTime<Utc>) -> Option<J
     let stale = matches!(status.status.as_str(), "running" | "cancelling")
         && (now - status.updated_at).num_seconds() > 45;
     Some(Job {
+        finished_ms: Some(status.updated_at.timestamp_millis()),
         id: file_id, kind: status.kind, status: status.status, phase: Some(status.phase),
         elapsed_ms: Some(status.elapsed_ms), test_status: Some(status.test_status),
         patch_ready: Some(status.patch_ready), stale,
@@ -139,6 +141,7 @@ fn antigravity_job(
         _ => "task",
     };
     Some(Job {
+        finished_ms: task.completed_at.map(|at| at.timestamp_millis()),
         id: file_id, kind: kind.into(), status: task.status, phase: None,
         elapsed_ms: u64::try_from(duration).ok(), test_status: None, patch_ready: None, stale,
     })
