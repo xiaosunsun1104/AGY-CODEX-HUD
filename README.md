@@ -4,7 +4,11 @@
 
 基于 [Agent HUD Open](https://github.com/jazzenchen/agent-hud-open) 的桌面软件。保留原生窗口、系统托盘和悬浮面板，在软件内显示你从 Codex 或 Antigravity 交出去的 MCP 任务。
 
-**v0.3.0 双向纸飞机**　MCP 任务发出时起飞，完成时飞回，失败、超时或取消时落下。执行期间蓝色虚线流向 Antigravity，绿色虚线流向 Codex。可在「设置 → 显示 → 智能体互发消息」开关动画。减少动态效果时只显示信封。
+**v0.3.1 Windows x64 预览版**　[EXE](https://github.com/xiaosunsun1104/AGY-CODEX-HUD/releases/download/agy-codex-hud-v0.3.1/AGY-CODEX-HUD-v0.3.1-windows-x64-setup.exe) · [ZIP](https://github.com/xiaosunsun1104/AGY-CODEX-HUD/releases/download/agy-codex-hud-v0.3.1/AGY-CODEX-HUD-v0.3.1-windows-x64.zip) · [SHA-256](https://github.com/xiaosunsun1104/AGY-CODEX-HUD/releases/download/agy-codex-hud-v0.3.1/SHA256SUMS.txt)
+
+修复了 Windows 手机收件箱测试和 macOS、Linux 上的 Cursor 日志路径。安装程序未签名，ZIP 内含同一安装程序和许可文件。
+
+**双向纸飞机**　MCP 任务发出时起飞，完成时飞回，失败、超时或取消时落下。执行期间蓝色虚线流向 Antigravity，绿色虚线流向 Codex。可在「设置 → 显示 → 智能体互发消息」开关动画。减少动态效果时只显示信封。
 
 ## Windows 安装
 

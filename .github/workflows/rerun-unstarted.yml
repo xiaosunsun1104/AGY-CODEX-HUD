@@ -1,6 +1,6 @@
 name: Rerun CI jobs that never started
 
-# GitHub's hosted macOS arm64 runners run short at busy hours. A job that finds
+# CI tries Intel, Arm, then Intel for macOS. A job that finds
 # no runner within about 15 minutes is dropped: it ends cancelled with no steps
 # ("The job was not acquired by Runner of type hosted even after multiple
 # attempts"), and the CI run fails though nothing in it failed. Such a run is
