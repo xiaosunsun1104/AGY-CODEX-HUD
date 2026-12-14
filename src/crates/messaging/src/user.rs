@@ -121,7 +121,12 @@ impl Messaging {
     }
 
     fn user_client_off_for(
-        &self, client: &str, what: Use, snapshot: &Value, language: Language, by: By,
+        &self,
+        client: &str,
+        what: Use,
+        snapshot: &Value,
+        language: Language,
+        by: By,
     ) -> Option<String> {
         if !agent_on(snapshot, client) {
             return Some(words::client_off(language, client));
@@ -163,10 +168,20 @@ impl Messaging {
     }
 
     pub fn phone_start_folders(&self, host: &Host<'_>) -> Vec<String> {
-        if self.user_client_off_for("codex", Use::Starts, host.snapshot, language(host.snapshot), By::Remote).is_some() {
+        if self
+            .user_client_off_for(
+                "codex",
+                Use::Starts,
+                host.snapshot,
+                language(host.snapshot),
+                By::Remote,
+            )
+            .is_some()
+        {
             return Vec::new();
         }
-        self.starts.offers_by(&all_sessions(host.snapshot), By::Remote)
+        self.starts
+            .offers_by(&all_sessions(host.snapshot), By::Remote)
             .into_iter()
             .find(|offer| offer.provider == provider("codex"))
             .map(|offer| {
@@ -179,7 +194,13 @@ impl Messaging {
             .unwrap_or_default()
     }
 
-    pub fn phone_start(&mut self, folder: &str, text: &str, host: &Host<'_>, now: i64) -> Result<Value> {
+    pub fn phone_start(
+        &mut self,
+        folder: &str,
+        text: &str,
+        host: &Host<'_>,
+        now: i64,
+    ) -> Result<Value> {
         self.preferences = Preferences::read(&host.snapshot["settings"]);
         if let Some(reason) = check_text(text, language(host.snapshot)) {
             return Ok(refused(&reason));

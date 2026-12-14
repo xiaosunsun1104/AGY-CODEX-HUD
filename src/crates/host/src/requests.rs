@@ -24,7 +24,10 @@ pub(crate) async fn native_request(
         if !in_settings {
             return Err("Phone task settings are only available in Settings.".into());
         }
-        let tasks = service.phone_tasks.clone().ok_or("Phone tasks are unavailable.")?;
+        let tasks = service
+            .phone_tasks
+            .clone()
+            .ok_or("Phone tasks are unavailable.")?;
         return tauri::async_runtime::spawn_blocking(move || tasks.request(&params))
             .await
             .map_err(|_| "Phone task request stopped".to_owned())?;

@@ -226,7 +226,11 @@ export const SourceHoverPanel = memo(function SourceHoverPanel({
             </div>
           )}
           {!focusVendor && services?.bridgeTasks && (
-            <BridgeJobs language={snapshotLanguage(snapshot)} active={active} compact />
+            <BridgeJobs
+              language={snapshotLanguage(snapshot)}
+              active={active}
+              compact
+            />
           )}
           {snapshot.indexing?.kind && (
             <div data-hud-section="indexing" style={carded}>
