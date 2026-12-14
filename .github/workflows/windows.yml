@@ -11,7 +11,8 @@ permissions:
 
 concurrency:
   group: windows-${{ github.ref }}
-  cancel-in-progress: true
+  # Let the current Windows build finish when a new revision arrives.
+  cancel-in-progress: false
 
 jobs:
   windows:
