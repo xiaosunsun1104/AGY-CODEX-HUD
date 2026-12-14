@@ -63,7 +63,7 @@ pnpm run test:acp          # Test the ACP helper, which the root's cargo test le
 pnpm --silent run mcp      # MCP stdio service; stdout is protocol-only
 ```
 
-`pnpm run build:macos`, `pnpm run build:windows` and `pnpm run build:linux` build
+`pnpm run build:windows` and `pnpm run build:linux` build
 on the matching host. They select the same shared runtime and that host's native
 adapters, and reject a different host before starting compilation. See
 [platform build commands](platform-builds.md); Windows/Linux execution and

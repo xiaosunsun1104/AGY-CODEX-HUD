@@ -10,20 +10,19 @@ Run from the repository root:
 
 | Host | Desktop executable, release profile, no installer |
 | --- | --- |
-| macOS | `pnpm run build:macos` |
 | Windows | `pnpm run build:windows` |
 | Linux | `pnpm run build:linux` |
 
 `pnpm run desktop:build` selects the current host and retains the same release/no-bundle default as before. All platform aliases accept the following flags after npm's `--`:
 
 ```sh
-pnpm run build:macos -- --debug
+pnpm run build:windows -- --debug
 pnpm run build:windows -- --component engine
 pnpm run build:linux -- --bundle
-pnpm run build:platform -- --platform macos --print-plan
+pnpm run build:platform -- --platform windows --print-plan
 ```
 
-Use the command matching the current host. For example, `build:windows` on macOS fails before starting pnpm, Cargo, or Tauri, with instructions to use a Windows host. An unsupported OS, component, or flag also fails explicitly. `--bundle` applies only to desktop builds and delegates host package generation to Tauri; prerequisites, signing configuration, or packaging failures remain real failures.
+Use the command matching the current host. For example, `build:windows` on Linux fails before starting pnpm, Cargo, or Tauri, with instructions to use a Windows host. An unsupported OS, component, or flag also fails explicitly. `--bundle` applies only to desktop builds and delegates host package generation to Tauri; prerequisites, signing configuration, or packaging failures remain real failures.
 
 `--print-plan` prints the selected commands without running build tools or checking installed prerequisites. It still validates the requested platform against the current OS. It is an inspection feature, not evidence that the build would succeed.
 
@@ -39,7 +38,6 @@ The desktop build's pre-build step (`src/tooling/package-resources.mjs`) puts th
 
 | Platform | Native build requirements | Current qualification boundary |
 | --- | --- | --- |
-| macOS | Xcode command-line tools/Apple SDK and the native Rust toolchain. Tauri uses the system WebView. | macOS implementation is being checked on real hardware; building alone does not certify window, animation, signing, or updater parity. |
 | Windows | Visual Studio C++ Build Tools with the Windows SDK, a supported Rust toolchain, and WebView2 runtime for execution. | Native compilation and tests run in GitHub Actions; interactive Windows machine acceptance remains separate. A generated command plan is not evidence of a working build or installer. |
 | Linux | The distribution's C/C++/linker tooling and Tauri 2 desktop dependencies, including WebKitGTK 4.1/GTK and required tray/SVG/packaging libraries, plus gtk-layer-shell (`libgtk-layer-shell-dev` on Debian and Ubuntu, `gtk-layer-shell-devel` on Fedora, `gtk-layer-shell` on Arch). The app links gtk-layer-shell directly, so it does not start on a system without that library, even under X11. Package names vary by distribution. | Tested by hand only on niri (Wayland, one output, scale 1). On a Wayland compositor with wlr-layer-shell the edge HUD is an overlay layer surface and drags natively; without it (GNOME) the edge HUD is refused. On X11 placement depends on the window manager and native drag is unsupported. Client hooks go in from a release package's program: the Debian package's under `/usr/bin`, or an AppImage file, named by its `$APPIMAGE` path rather than the temporary mount it runs from ([#11](https://github.com/jazzenchen/agent-hud-open/issues/11)). This has not been tried on a real Linux desktop yet. |
 
@@ -52,7 +50,7 @@ The `Windows desktop` workflow (`.github/workflows/windows.yml`) uses an actual
 TypeScript and MCP relay tests, Rust clippy and native Rust tests (the ACP
 helper's too), then builds an NSIS installer.
 It runs on pull requests, pushes to `main` and `codex/windows-*`, and manually
-through Actions. No Windows cross-compilation on a Mac is required.
+through Actions.
 
 Download `agent-hud-open-windows-x86_64-unsigned` from the successful run's
 **Artifacts** section. It also contains `provenance.json` identifying the source
@@ -94,9 +92,7 @@ qualify desktop focus, display, client, or network behavior.
 
 Monitor device-path identity and the private product's Remote callback pipe are
 implemented; native keyboard focus handoff and all-virtual-desktop/exclusive-
-fullscreen behavior remain outside the Windows capability set. The private
-product's CloudKit backend remains macOS-only. See its Windows build notes for
-the private installer workflow and remaining remote-control limitations.
+fullscreen behavior remain outside the Windows capability set.
 Codex Desktop's shared Windows transport supports private explicit owner RPC;
 the public background Desktop observer and CLI daemon-origin discovery remain
 Unix-only. Real Desktop interoperability still needs Windows acceptance.

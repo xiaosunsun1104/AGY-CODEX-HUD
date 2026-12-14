@@ -39,10 +39,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macOS, windows-latest, ubuntu-latest]
-    # Keep one stable macOS check across attempts. If the hosted pool cannot
-    # start it, the existing unstarted-job retry can use the other architecture.
-    runs-on: ${{ matrix.os == 'macOS' && (github.run_attempt == '2' && 'macos-latest' || 'macos-15-intel') || matrix.os }}
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Linux desktop libraries

@@ -5,11 +5,11 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const platforms = { darwin: "macos", win32: "windows", linux: "linux" };
+const platforms = { win32: "windows", linux: "linux" };
 
 const help = `Usage: pnpm run build:platform -- [options]
 
-  --platform host|macos|windows|linux  Build on the matching host OS (default: host)
+  --platform host|windows|linux      Build on the matching host OS (default: host)
   --component desktop|engine        Component to compile (default: desktop)
   --debug / --release                Profile (default: release; last flag wins)
   --bundle                          Let Tauri produce host-platform bundles
@@ -47,9 +47,9 @@ export function parseOptions(args, host = process.platform) {
       );
   }
   if (options.help) return options;
-  if (!["host", "macos", "windows", "linux"].includes(options.platform))
+  if (!["host", "windows", "linux"].includes(options.platform))
     throw new Error(
-      `Unsupported platform: ${options.platform}. Choose macos, windows, linux, or host.`,
+      `Unsupported platform: ${options.platform}. Choose windows, linux, or host.`,
     );
   if (!["desktop", "engine"].includes(options.component))
     throw new Error(
@@ -60,7 +60,7 @@ export function parseOptions(args, host = process.platform) {
   const native = platforms[host];
   if (!native)
     throw new Error(
-      `Unsupported host OS: ${host}. Use a macOS, Windows, or Linux build host.`,
+      `Unsupported host OS: ${host}. Use a Windows or Linux build host.`,
     );
   if (options.platform === "host") options.platform = native;
   if (options.platform !== native)
@@ -110,13 +110,11 @@ function checkRustHost(platform, env, run) {
       "rustc -vV failed. Repair the host Rust toolchain before building.",
     );
   const target = /^host: (\S+)$/m.exec(result.stdout)?.[1];
-  const rustPlatform = target?.includes("apple-darwin")
-    ? "macos"
-    : target?.includes("windows")
-      ? "windows"
-      : target?.includes("linux")
-        ? "linux"
-        : undefined;
+  const rustPlatform = target?.includes("windows")
+    ? "windows"
+    : target?.includes("linux")
+      ? "linux"
+      : undefined;
   if (rustPlatform !== platform)
     throw new Error(
       `Rust compiler host ${target ?? "(unknown)"} does not match ${platform}. Cross-compilation is not supported by this entry point.`,

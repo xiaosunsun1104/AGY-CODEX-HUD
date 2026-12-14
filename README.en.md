@@ -6,9 +6,9 @@ A native desktop fork of [Agent HUD Open](https://github.com/jazzenchen/agent-hu
 
 **v0.3.1 Windows x64 preview** · [EXE](https://github.com/xiaosunsun1104/AGY-CODEX-HUD/releases/download/agy-codex-hud-v0.3.1/AGY-CODEX-HUD-v0.3.1-windows-x64-setup.exe) · [ZIP](https://github.com/xiaosunsun1104/AGY-CODEX-HUD/releases/download/agy-codex-hud-v0.3.1/AGY-CODEX-HUD-v0.3.1-windows-x64.zip) · [SHA-256](https://github.com/xiaosunsun1104/AGY-CODEX-HUD/releases/download/agy-codex-hud-v0.3.1/SHA256SUMS.txt)
 
-Fixes the Windows phone inbox test fixtures and Cursor log paths on macOS and Linux. The ZIP includes the same unsigned installer and license files.
+This fork ships the Windows x64 desktop app only. The ZIP includes the same unsigned installer and license files.
 
-**paper planes** fly out on MCP dispatch, return on completion and fall on failure, timeout or cancellation. Animated dashes flow toward Antigravity in blue and Codex in green. Toggle in Settings → Display → Agent messages in flight. Reduced motion shows envelopes.
+**Paper planes** fly out on MCP dispatch, return on completion and fall on failure, timeout or cancellation. Animated dashes flow toward Antigravity in blue and Codex in green. Toggle in Settings → Display → Agent messages in flight. Reduced motion shows envelopes.
 
 Download the Windows x64 installer from [GitHub Releases](https://github.com/xiaosunsun1104/AGY-CODEX-HUD/releases). Open **Settings → Agents → MCP collaboration tasks**. The floating HUD also shows recent tasks.
 

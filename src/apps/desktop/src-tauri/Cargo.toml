@@ -1,7 +1,7 @@
 [package]
 name = "agent-hud"
 version.workspace = true
-description = "Agent HUD for macOS, Windows and Linux"
+description = "AGY Codex HUD for Windows"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

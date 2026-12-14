@@ -10,7 +10,6 @@
     "desktop:build": "node src/tooling/build.mjs --component desktop",
     "engine:build": "node src/tooling/build.mjs --component engine --debug",
     "build:platform": "node src/tooling/build.mjs",
-    "build:macos": "node src/tooling/build.mjs --platform macos",
     "build:windows": "node src/tooling/build.mjs --platform windows",
     "build:linux": "node src/tooling/build.mjs --platform linux",
     "mcp:build": "pnpm --filter @agent-hud/mcp run build",
