@@ -25,11 +25,16 @@ export interface BridgeTasksSnapshot {
 }
 
 const statuses: Record<string, [string, string]> = {
-  queued: ["排队", "Queued"], starting: ["启动中", "Starting"],
-  running: ["运行中", "Running"], streaming: ["正在输出", "Streaming"],
-  cancelling: ["取消中", "Cancelling"], completed: ["已完成", "Completed"],
-  failed: ["失败", "Failed"], cancelled: ["已取消", "Cancelled"],
-  timeout: ["超时", "Timed out"], timed_out: ["超时", "Timed out"],
+  queued: ["排队", "Queued"],
+  starting: ["启动中", "Starting"],
+  running: ["运行中", "Running"],
+  streaming: ["正在输出", "Streaming"],
+  cancelling: ["取消中", "Cancelling"],
+  completed: ["已完成", "Completed"],
+  failed: ["失败", "Failed"],
+  cancelled: ["已取消", "Cancelled"],
+  timeout: ["超时", "Timed out"],
+  timed_out: ["超时", "Timed out"],
   unknown: ["状态未知", "Status unknown"],
 };
 const phases: Record<string, [string, string]> = {
@@ -38,15 +43,21 @@ const phases: Record<string, [string, string]> = {
   collecting_patch: ["整理补丁", "Collecting patch"],
 };
 const tests: Record<string, [string, string]> = {
-  passed: ["测试通过", "Tests passed"], failed: ["测试失败", "Tests failed"],
-  pending: ["测试待完成", "Tests pending"], unverified: ["测试待核实", "Tests unverified"],
+  passed: ["测试通过", "Tests passed"],
+  failed: ["测试失败", "Tests failed"],
+  pending: ["测试待完成", "Tests pending"],
+  unverified: ["测试待核实", "Tests unverified"],
 };
 const kinds: Record<string, [string, string]> = {
-  review: ["审阅", "Review"], implementation: ["执行", "Implementation"], task: ["任务", "Task"],
+  review: ["审阅", "Review"],
+  implementation: ["执行", "Implementation"],
+  task: ["任务", "Task"],
 };
 
 export function BridgeJobs({
-  language, active = true, compact = false,
+  language,
+  active = true,
+  compact = false,
 }: {
   language: string;
   active?: boolean;
@@ -87,7 +98,14 @@ export function BridgeJobs({
     };
   }, [active, read]);
 
-  if (!read || (compact && !openSettings && !snapshot?.codex.jobs.length && !snapshot?.antigravity.jobs.length)) return null;
+  if (
+    !read ||
+    (compact &&
+      !openSettings &&
+      !snapshot?.codex.jobs.length &&
+      !snapshot?.antigravity.jobs.length)
+  )
+    return null;
 
   const activate = async () => {
     if (!enable) return;
@@ -95,7 +113,11 @@ export function BridgeJobs({
     try {
       await enable();
       setSnapshot(await read());
-      setMessage(zh ? "已开启。请重载 Antigravity 中的插件并打开新对话。" : "Enabled. Reload the plugin in Antigravity and open a new chat.");
+      setMessage(
+        zh
+          ? "已开启。请重载 Antigravity 中的插件并打开新对话。"
+          : "Enabled. Reload the plugin in Antigravity and open a new chat.",
+      );
     } catch (error) {
       setMessage(String(error));
     } finally {
@@ -109,43 +131,92 @@ export function BridgeJobs({
       <div style={{ minWidth: 0, display: "grid", gap: 6 }}>
         <strong style={{ fontSize: 12 }}>{title}</strong>
         {source?.jobs.length ? (
-          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 6 }}>
+          <ul
+            style={{
+              listStyle: "none",
+              margin: 0,
+              padding: 0,
+              display: "grid",
+              gap: 6,
+            }}
+          >
             {source.jobs.slice(0, compact ? 3 : 8).map((job) => (
-              <li key={job.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, fontSize: 12 }}>
-                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {choose(kinds[job.kind])} · {job.id.slice(0, 8)}
-                  {" "}{job.phase && !job.stale ? choose(phases[job.phase]) : null}
+              <li
+                key={job.id}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 8,
+                  fontSize: 12,
+                }}
+              >
+                <span
+                  style={{
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {choose(kinds[job.kind])} · {job.id.slice(0, 8)}{" "}
+                  {job.phase && !job.stale ? choose(phases[job.phase]) : null}
                 </span>
                 <span style={{ textAlign: "right", flexShrink: 0 }}>
                   {choose(statuses[job.stale ? "unknown" : job.status])}
-                  {job.elapsedMs != null && " · " + Math.floor(job.elapsedMs / 1000) + "s"}
-                  {job.testStatus && tests[job.testStatus] && " · " + choose(tests[job.testStatus])}
+                  {job.elapsedMs != null &&
+                    " · " + Math.floor(job.elapsedMs / 1000) + "s"}
+                  {job.testStatus &&
+                    tests[job.testStatus] &&
+                    " · " + choose(tests[job.testStatus])}
                   {job.patchReady && (zh ? " · 补丁待审阅" : " · Patch ready")}
                 </span>
               </li>
             ))}
           </ul>
-        ) : <span style={{ opacity: 0.7, fontSize: 12 }}>
-          {unavailable || source?.state === "unavailable"
-            ? (zh ? "状态目录暂不可用" : "Status source unavailable")
-            : source?.state === "waiting"
-              ? (zh ? "正在等待任务记录" : "Waiting for task records")
-              : (zh ? "暂无任务" : "No recent tasks")}
-        </span>}
+        ) : (
+          <span style={{ opacity: 0.7, fontSize: 12 }}>
+            {unavailable || source?.state === "unavailable"
+              ? zh
+                ? "状态目录暂不可用"
+                : "Status source unavailable"
+              : source?.state === "waiting"
+                ? zh
+                  ? "正在等待任务记录"
+                  : "Waiting for task records"
+                : zh
+                  ? "暂无任务"
+                  : "No recent tasks"}
+          </span>
+        )}
       </div>
     );
   };
 
   return (
-    <section aria-label={zh ? "MCP 协作任务" : "MCP collaboration tasks"} style={{
-      padding: compact ? "8px 10px" : "14px 16px", display: "grid", gap: 10,
-      border: compact ? undefined : "1px solid color-mix(in srgb, currentColor 16%, transparent)", borderRadius: 10,
-    }}>
+    <section
+      aria-label={zh ? "MCP 协作任务" : "MCP collaboration tasks"}
+      style={{
+        padding: compact ? "8px 10px" : "14px 16px",
+        display: "grid",
+        gap: 10,
+        border: compact
+          ? undefined
+          : "1px solid color-mix(in srgb, currentColor 16%, transparent)",
+        borderRadius: 10,
+      }}
+    >
       <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
         <ArrowRightLeft size={14} aria-hidden="true" />
-        <strong style={{ fontSize: 13 }}>{zh ? "MCP 协作任务" : "MCP collaboration tasks"}</strong>
+        <strong style={{ fontSize: 13 }}>
+          {zh ? "MCP 协作任务" : "MCP collaboration tasks"}
+        </strong>
         {compact && openSettings && (
-          <Button size="xs" variant="secondary" onClick={() => openSettings("local-network")} style={{ marginLeft: "auto" }}>
+          <Button
+            size="xs"
+            variant="secondary"
+            onClick={() => openSettings("local-network")}
+            style={{ marginLeft: "auto" }}
+          >
             {zh ? "新建任务" : "New task"}
           </Button>
         )}
@@ -154,12 +225,21 @@ export function BridgeJobs({
       {lane(snapshot?.antigravity, "Codex → Antigravity")}
       {!compact && snapshot?.connectCodex && enable && (
         <div>
-          <Button size="xs" variant="secondary" disabled={busy} onClick={() => void activate()}>
+          <Button
+            size="xs"
+            variant="secondary"
+            disabled={busy}
+            onClick={() => void activate()}
+          >
             {zh ? "连接 Codex 任务状态" : "Connect Codex task status"}
           </Button>
         </div>
       )}
-      {message && <div role="status" style={{ fontSize: 12 }}>{message}</div>}
+      {message && (
+        <div role="status" style={{ fontSize: 12 }}>
+          {message}
+        </div>
+      )}
     </section>
   );
 }

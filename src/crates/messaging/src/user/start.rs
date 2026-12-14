@@ -16,13 +16,13 @@ impl Messaging {
         if !USER_CLIENTS.contains(&client) {
             return Ok(refused(&words::other_client(language)));
         }
-        if let Some(reason) = self.user_client_off_for(client, Use::Starts, host.snapshot, language, by) {
+        if let Some(reason) =
+            self.user_client_off_for(client, Use::Starts, host.snapshot, language, by)
+        {
             return Ok(refused(&reason));
         }
         let provider = provider(client);
-        let offers = self
-            .starts
-            .offers_by(&all_sessions(host.snapshot), by);
+        let offers = self.starts.offers_by(&all_sessions(host.snapshot), by);
         let Some(offer) = offers.iter().find(|offer| offer.provider == provider) else {
             return Ok(refused(&if client == "deepseek" {
                 words::deepseek_cannot_start(language)

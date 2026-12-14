@@ -70,7 +70,8 @@ struct AntigravityTask {
 }
 
 fn absolute_config(value: Option<&str>) -> Option<PathBuf> {
-    value.filter(|value| !value.trim().is_empty())
+    value
+        .filter(|value| !value.trim().is_empty())
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
 }
@@ -103,9 +104,18 @@ fn codex_job(file_id: Uuid, status: CodexStatus, now: DateTime<Utc>) -> Option<J
     if status.schema_version != 1
         || status.job_id != file_id
         || !matches!(status.kind.as_str(), "review" | "implementation")
-        || !matches!(status.status.as_str(), "running" | "cancelling" | "completed" | "failed" | "cancelled" | "timed_out")
-        || !matches!(status.phase.as_str(), "preparing_checkout" | "running_codex" | "collecting_patch" | "finished")
-        || !matches!(status.test_status.as_str(), "not_requested" | "pending" | "passed" | "failed" | "unverified")
+        || !matches!(
+            status.status.as_str(),
+            "running" | "cancelling" | "completed" | "failed" | "cancelled" | "timed_out"
+        )
+        || !matches!(
+            status.phase.as_str(),
+            "preparing_checkout" | "running_codex" | "collecting_patch" | "finished"
+        )
+        || !matches!(
+            status.test_status.as_str(),
+            "not_requested" | "pending" | "passed" | "failed" | "unverified"
+        )
     {
         return None;
     }
@@ -113,9 +123,14 @@ fn codex_job(file_id: Uuid, status: CodexStatus, now: DateTime<Utc>) -> Option<J
         && (now - status.updated_at).num_seconds() > 45;
     Some(Job {
         finished_ms: Some(status.updated_at.timestamp_millis()),
-        id: file_id, kind: status.kind, status: status.status, phase: Some(status.phase),
-        elapsed_ms: Some(status.elapsed_ms), test_status: Some(status.test_status),
-        patch_ready: Some(status.patch_ready), stale,
+        id: file_id,
+        kind: status.kind,
+        status: status.status,
+        phase: Some(status.phase),
+        elapsed_ms: Some(status.elapsed_ms),
+        test_status: Some(status.test_status),
+        patch_ready: Some(status.patch_ready),
+        stale,
     })
 }
 
@@ -128,12 +143,24 @@ fn antigravity_job(
     let task = snapshot.record;
     if snapshot.version != 1
         || task.task_id != file_id
-        || !matches!(task.status.as_str(), "queued" | "starting" | "running" | "streaming" | "completed" | "failed" | "cancelled" | "timeout")
+        || !matches!(
+            task.status.as_str(),
+            "queued"
+                | "starting"
+                | "running"
+                | "streaming"
+                | "completed"
+                | "failed"
+                | "cancelled"
+                | "timeout"
+        )
     {
         return None;
     }
-    let stale = matches!(task.status.as_str(), "queued" | "starting" | "running" | "streaming")
-        && (now - DateTime::<Utc>::from(modified)).num_minutes() >= 5;
+    let stale = matches!(
+        task.status.as_str(),
+        "queued" | "starting" | "running" | "streaming"
+    ) && (now - DateTime::<Utc>::from(modified)).num_minutes() >= 5;
     let duration = (task.completed_at.unwrap_or(now) - task.created_at).num_milliseconds();
     let kind = match task.mode.as_deref() {
         Some("write") => "implementation",
@@ -142,8 +169,14 @@ fn antigravity_job(
     };
     Some(Job {
         finished_ms: task.completed_at.map(|at| at.timestamp_millis()),
-        id: file_id, kind: kind.into(), status: task.status, phase: None,
-        elapsed_ms: u64::try_from(duration).ok(), test_status: None, patch_ready: None, stale,
+        id: file_id,
+        kind: kind.into(),
+        status: task.status,
+        phase: None,
+        elapsed_ms: u64::try_from(duration).ok(),
+        test_status: None,
+        patch_ready: None,
+        stale,
     })
 }
 
@@ -157,7 +190,11 @@ fn source(
         Ok(read) => read,
         Err(error) => {
             return Source {
-                state: if error.kind() == std::io::ErrorKind::NotFound { "waiting" } else { "unavailable" },
+                state: if error.kind() == std::io::ErrorKind::NotFound {
+                    "waiting"
+                } else {
+                    "unavailable"
+                },
                 jobs: Vec::new(),
             };
         }
@@ -166,14 +203,17 @@ fn source(
         .filter_map(Result::ok)
         .filter_map(|entry| {
             let name = entry.file_name();
-            let id = Uuid::parse_str(name.to_str()?.strip_prefix(prefix)?.strip_suffix(".json")?).ok()?;
+            let id = Uuid::parse_str(name.to_str()?.strip_prefix(prefix)?.strip_suffix(".json")?)
+                .ok()?;
             let metadata = fs::symlink_metadata(entry.path()).ok()?;
             (metadata.is_file() && metadata.len() <= max_bytes).then_some((
-                metadata.modified().unwrap_or(SystemTime::UNIX_EPOCH), id, entry.path(),
+                metadata.modified().unwrap_or(SystemTime::UNIX_EPOCH),
+                id,
+                entry.path(),
             ))
         })
         .collect();
-    paths.sort_unstable_by(|a, b| b.0.cmp(&a.0));
+    paths.sort_unstable_by_key(|a| std::cmp::Reverse(a.0));
     let jobs = paths
         .into_iter()
         .take(MAX_RECORDS * 2)
@@ -181,12 +221,17 @@ fn source(
             let file = fs::File::open(path).ok()?;
             let mut bytes = Vec::new();
             file.take(max_bytes + 1).read_to_end(&mut bytes).ok()?;
-            if bytes.len() as u64 > max_bytes { return None; }
+            if bytes.len() as u64 > max_bytes {
+                return None;
+            }
             parse(id, &bytes, modified)
         })
         .take(MAX_RECORDS)
         .collect();
-    Source { state: "ready", jobs }
+    Source {
+        state: "ready",
+        jobs,
+    }
 }
 
 fn collect(home: &Path, now: DateTime<Utc>) -> BridgeTasks {
@@ -194,15 +239,23 @@ fn collect(home: &Path, now: DateTime<Utc>) -> BridgeTasks {
     let connect_codex = configured.is_none() && codex_config(home).is_file();
     let codex = source(
         &configured.unwrap_or_else(|| default_codex_status(home)),
-        "codex-job-", 8192,
+        "codex-job-",
+        8192,
         |id, bytes, _| codex_job(id, serde_json::from_slice(bytes).ok()?, now),
     );
     let antigravity = source(
         &absolute_env("BRIDGE_STATE_DIRECTORY").unwrap_or_else(|| home.join(".agy-mcp-for-codex")),
-        "", 4 * 1024 * 1024,
-        |id, bytes, modified| antigravity_job(id, serde_json::from_slice(bytes).ok()?, now, modified),
+        "",
+        4 * 1024 * 1024,
+        |id, bytes, modified| {
+            antigravity_job(id, serde_json::from_slice(bytes).ok()?, now, modified)
+        },
     );
-    BridgeTasks { codex, antigravity, connect_codex }
+    BridgeTasks {
+        codex,
+        antigravity,
+        connect_codex,
+    }
 }
 
 fn connect(home: &Path) -> Result<(), String> {
@@ -210,7 +263,8 @@ fn connect(home: &Path) -> Result<(), String> {
         return Ok(());
     }
     let config = codex_config(home);
-    let metadata = fs::symlink_metadata(&config).map_err(|_| "Install CODEX-MCP-FOR-AGY v0.3.0 first.".to_string())?;
+    let metadata = fs::symlink_metadata(&config)
+        .map_err(|_| "Install CODEX-MCP-FOR-AGY v0.3.0 first.".to_string())?;
     if !metadata.is_file() || metadata.len() > 64 * 1024 {
         return Err("The installed MCP configuration is not a regular plugin file.".into());
     }
@@ -218,25 +272,36 @@ fn connect(home: &Path) -> Result<(), String> {
     let original = fs::read(&config).map_err(|e| e.to_string())?;
     let mut json: serde_json::Value =
         serde_json::from_slice(&original).map_err(|e| e.to_string())?;
-    let server = json.pointer_mut("/mcpServers/codex").and_then(serde_json::Value::as_object_mut)
+    let server = json
+        .pointer_mut("/mcpServers/codex")
+        .and_then(serde_json::Value::as_object_mut)
         .ok_or("The installed plugin does not define a Codex MCP server.")?;
     let env = server.entry("env").or_insert_with(|| serde_json::json!({}));
-    let vars = env.as_object_mut().ok_or("The plugin's environment settings are invalid.")?;
+    let vars = env
+        .as_object_mut()
+        .ok_or("The plugin's environment settings are invalid.")?;
     if vars.contains_key("CODEX_MCP_STATUS_DIR") {
-        return Err("The plugin already has a status directory setting. Check that it is absolute.".into());
+        return Err(
+            "The plugin already has a status directory setting. Check that it is absolute.".into(),
+        );
     }
     vars.insert("CODEX_MCP_STATUS_DIR".into(), serde_json::json!(path));
     let data = serde_json::to_vec_pretty(&json).map_err(|e| e.to_string())?;
     fs::create_dir_all(path).map_err(|e| e.to_string())?;
     let temp = config.with_extension(format!("{}.tmp", Uuid::new_v4()));
     let result = (|| -> std::io::Result<()> {
-        let mut file = fs::OpenOptions::new().create_new(true).write(true).open(&temp)?;
+        let mut file = fs::OpenOptions::new()
+            .create_new(true)
+            .write(true)
+            .open(&temp)?;
         file.write_all(&data)?;
         file.write_all(b"\n")?;
         file.sync_all()?;
         drop(file);
         if fs::read(&config)? != original {
-            return Err(std::io::Error::other("The plugin settings changed. Retry after saving them."));
+            return Err(std::io::Error::other(
+                "The plugin settings changed. Retry after saving them.",
+            ));
         }
         fs::rename(&temp, &config)
     })();
@@ -281,7 +346,12 @@ mod tests {
         let parsed = serde_json::to_value(codex_job(id, status, now).unwrap()).unwrap();
         assert_eq!(parsed["stale"], true);
         assert!(parsed.get("prompt").is_none());
-        assert!(codex_job(Uuid::new_v4(), serde_json::from_value(fixture).unwrap(), now).is_none());
+        assert!(codex_job(
+            Uuid::new_v4(),
+            serde_json::from_value(fixture).unwrap(),
+            now
+        )
+        .is_none());
     }
 
     #[test]
@@ -296,8 +366,15 @@ mod tests {
             }
         });
         let parsed = serde_json::to_value(
-            antigravity_job(id, serde_json::from_value(fixture).unwrap(), now, SystemTime::now()).unwrap()
-        ).unwrap();
+            antigravity_job(
+                id,
+                serde_json::from_value(fixture).unwrap(),
+                now,
+                SystemTime::now(),
+            )
+            .unwrap(),
+        )
+        .unwrap();
         assert_eq!(parsed["kind"], "review");
         assert_eq!(parsed["elapsedMs"], 24000);
         assert!(parsed.get("result").is_none());

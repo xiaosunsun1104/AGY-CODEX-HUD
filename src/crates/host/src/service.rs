@@ -76,7 +76,9 @@ impl Service {
             tools_directory.clone(),
         ));
         backend.lock().unwrap_or_else(PoisonError::into_inner).tools = Some(Arc::clone(&tools));
-        let phone_task_data = share_directory.as_ref().map(|_| tools_directory.join("phone-tasks"));
+        let phone_task_data = share_directory
+            .as_ref()
+            .map(|_| tools_directory.join("phone-tasks"));
         let share = phones::start(
             share_directory,
             extension.as_deref(),

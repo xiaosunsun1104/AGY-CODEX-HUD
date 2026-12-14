@@ -52,7 +52,11 @@ const clock = (ms: number, language: Language) =>
  * and token usage over the local network (or the owner's Tailscale), and
  * nothing of its sessions. A phone pairs by scanning a single-use code.
  */
-export function LocalNetworkPane({ action, snapshot, active = true }: SettingsPaneProps) {
+export function LocalNetworkPane({
+  action,
+  snapshot,
+  active = true,
+}: SettingsPaneProps) {
   const t = useT();
   const { language } = useFormat();
   const [status, setStatus] = useState<ShareStatus | null>(null);
